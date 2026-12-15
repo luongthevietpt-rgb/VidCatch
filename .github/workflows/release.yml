@@ -1,0 +1,78 @@
+# Phát hành bản mới: đẩy tag dạng v1.2.3  ->  GitHub build bộ cài trên Windows và tạo Release.
+# App VidCatch của người dùng tự thấy Release mới và đề nghị cập nhật.
+name: Release VidCatch
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Số phiên bản (vd 1.2.3) – chỉ dùng khi chạy tay"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Xác định phiên bản
+        run: |
+          $v = if ("${{ github.event_name }}" -eq "workflow_dispatch") { "${{ inputs.version }}" } else { "${{ github.ref_name }}" }
+          $v = $v.TrimStart("v","V")
+          if ($v -notmatch '^\d+\.\d+\.\d+$') { throw "Phiên bản không hợp lệ: $v" }
+          "VER=$v" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          # Đồng bộ số phiên bản vào app và tiện ích
+          (Get-Content app/core.py -Raw) -replace 'VERSION = "[^"]+"', "VERSION = `"$v`"" | Set-Content app/core.py -NoNewline -Encoding utf8
+          (Get-Content extension/manifest.json -Raw) -replace '"version": "[^"]+"', "`"version`": `"$v`"" | Set-Content extension/manifest.json -NoNewline -Encoding utf8
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Cài thư viện
+        run: python -m pip install -r app/requirements.txt
+
+      - name: Đóng gói VidCatch.exe
+        working-directory: app
+        run: >
+          python -m PyInstaller --noconfirm --clean --onefile --windowed --log-level WARN
+          --name VidCatch --icon assets/icon.ico --add-data "assets;assets"
+          --hidden-import pystray._win32 main.py
+
+      - name: Tải yt-dlp và ffmpeg
+        run: |
+          New-Item -ItemType Directory -Force tools, ffx | Out-Null
+          Invoke-WebRequest https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe -OutFile tools/yt-dlp.exe
+          Invoke-WebRequest https://github.com/yt-dlp/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-gpl.zip -OutFile ffmpeg.zip
+          Expand-Archive ffmpeg.zip -DestinationPath ffx
+          Get-ChildItem ffx -Recurse -Include ffmpeg.exe,ffprobe.exe | Copy-Item -Destination tools
+
+      - name: Cài Inno Setup
+        run: |
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress }
+
+      - name: Tạo bộ cài
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          & $iscc /Q "/DAppVersion=$env:VER" "/DRoot=$PWD" "/DSrcExe=$PWD\app\dist\VidCatch.exe" "/DToolsDir=$PWD\tools" "/DOutDir=$PWD\out" installer\VidCatch.iss
+          if ($LASTEXITCODE -ne 0) { throw "ISCC lỗi" }
+          Compress-Archive -Path extension\* -DestinationPath out\VidCatch-extension-$env:VER.zip
+          Get-ChildItem out
+
+      - name: Đăng Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ env.VER }}
+          name: VidCatch v${{ env.VER }}
+          generate_release_notes: true
+          files: |
+            out/VidCatch-Setup-${{ env.VER }}.exe
+            out/VidCatch-extension-${{ env.VER }}.zip

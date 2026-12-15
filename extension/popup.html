@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<style>
+  :root{--o:#ff7a00;--oh:#ff9533;--bg:#0e0e10;--panel:#151518;--card:#1c1c20;--card2:#232328;--line:#2c2c33;
+    --ink:#f3f3f5;--sub:#9b9ba5;--mute:#6b6b75}
+  *{box-sizing:border-box}
+  body{margin:0;width:390px;font:13px/1.4 "Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+  header{display:flex;align-items:center;gap:10px;padding:14px 16px;background:var(--panel);border-bottom:2px solid var(--o)}
+  header img{width:30px;height:30px}
+  .brand{flex:1;font:700 16px "Segoe UI",sans-serif}
+  .brand span{color:var(--o)}
+  .st{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--sub);background:var(--card2);padding:4px 9px;border-radius:20px}
+  .dot{width:7px;height:7px;border-radius:50%;background:#666}
+  .dot.on{background:#38d27a}.dot.off{background:#ff5a5a}
+  .warn{margin:12px 16px 0;padding:10px 12px;background:#3a1414;color:#ffb4b4;border-radius:8px;font-size:12px;display:none;border:1px solid #5a2222}
+  .sec{padding:12px 16px 0}
+  .lbl{font:700 10px "Segoe UI";letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin-bottom:6px}
+  select{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;background:var(--card2);color:var(--ink);outline:none}
+  select:focus{border-color:var(--o)}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+  .btn{border:0;background:var(--o);color:#111;padding:10px 12px;border-radius:8px;font:700 12px "Segoe UI",sans-serif;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;gap:6px;transition:background .12s}
+  .btn:hover{background:var(--oh)}
+  .btn.ghost{background:var(--card2);color:var(--ink);border:1px solid var(--line)}
+  .btn.ghost:hover{border-color:var(--o);color:var(--oh)}
+  .btn.sm{padding:6px 10px;font-size:11px}
+  .msg{padding:8px 16px 0;font-size:12px;min-height:14px;color:#38d27a}
+  .msg.err{color:#ff7b7b}
+  ul{list-style:none;margin:0;padding:0 10px 12px;max-height:250px;overflow:auto}
+  li{display:flex;align-items:center;gap:8px;padding:8px;border-radius:8px}
+  li:hover{background:var(--card)}
+  .k{font:700 10px "Segoe UI";padding:3px 6px;border-radius:4px;background:#3a2208;color:var(--o);text-transform:uppercase;flex:none}
+  .u{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--sub);font-size:12px}
+  .sz{font-size:11px;color:var(--mute);flex:none}
+  .empty{padding:4px 16px 16px;color:var(--mute);font-size:12px}
+  ::-webkit-scrollbar{width:8px}::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px}
+</style>
+</head>
+<body>
+<header>
+  <img src="icons/48.png" alt="">
+  <div class="brand">Vid<span>Catch</span></div>
+  <div class="st"><span class="dot" id="dot"></span><span id="stText">Đang kiểm tra…</span></div>
+</header>
+<div class="warn" id="warn">Chưa kết nối được ứng dụng. Hãy mở <b>VidCatch</b> trên máy tính (biểu tượng cam ở khay hệ thống).</div>
+<div class="sec">
+  <div class="lbl">Chất lượng mặc định</div>
+  <select id="quality">
+    <option value="best">Chất lượng tốt nhất</option>
+    <option value="1080">1080p</option>
+    <option value="720">720p</option>
+    <option value="480">480p</option>
+    <option value="audio">Chỉ âm thanh (MP3)</option>
+  </select>
+  <div class="grid">
+    <button class="btn" id="page">⬇ Tải video trang này</button>
+    <button class="btn ghost" id="channel">▤ Tải cả kênh / playlist</button>
+  </div>
+</div>
+<div class="msg" id="msg"></div>
+<div class="sec"><div class="lbl">Luồng media bắt được trên tab này</div></div>
+<ul id="list"></ul>
+<div class="empty" id="empty">Chưa bắt được luồng nào. Hãy bấm phát video rồi mở lại bảng này.</div>
+<script src="popup.js"></script>
+</body>
+</html>
